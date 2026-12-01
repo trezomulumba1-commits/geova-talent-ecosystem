@@ -263,6 +263,27 @@ export async function fetchProjectSquads(): Promise<ProjectSquad[]> {
   return (await res.json()) as ProjectSquad[];
 }
 
+export async function createProjectSquad(squad: {
+  projectTitle: string;
+  description: string;
+  phase?: string;
+  firstTaskTitle?: string;
+}): Promise<ProjectSquad> {
+  const res = await fetch('/api/squads', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...authHeaders(),
+    },
+    body: JSON.stringify(squad),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || 'Failed to create squad');
+  }
+  return (await res.json()) as ProjectSquad;
+}
+
 export async function updateSquadTaskStatus(squadId: string, taskId: string, status: string): Promise<any> {
   const res = await fetch(`/api/squads/${squadId}/tasks/${taskId}`, {
     method: 'PATCH',
@@ -276,7 +297,17 @@ export async function updateSquadTaskStatus(squadId: string, taskId: string, sta
   return await res.json();
 }
 
-export async function addSquadTask(squadId: string, task: { title: string; assigneeName?: string; assigneeAvatar?: string; priority?: string }): Promise<any> {
+export async function addSquadTask(
+  squadId: string,
+  task: {
+    title: string;
+    assignedTo?: string;
+    assignedAvatar?: string;
+    role?: string;
+    dueDate?: string;
+    priority?: string;
+  }
+): Promise<any> {
   const res = await fetch(`/api/squads/${squadId}/tasks`, {
     method: 'POST',
     headers: {
@@ -284,6 +315,15 @@ export async function addSquadTask(squadId: string, task: { title: string; assig
       ...authHeaders(),
     },
     body: JSON.stringify(task),
+  });
+  if (!res.ok) return null;
+  return await res.json();
+}
+
+export async function toggleSquadMilestone(squadId: string, milestoneId: string): Promise<any> {
+  const res = await fetch(`/api/squads/${squadId}/milestones/${milestoneId}`, {
+    method: 'PATCH',
+    headers: authHeaders(),
   });
   if (!res.ok) return null;
   return await res.json();

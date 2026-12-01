@@ -1,16 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ProjectSquad, ProjectSquadTask, Student } from '../../types';
-import { 
-  Users, 
-  CheckCircle2, 
-  Clock, 
-  Plus, 
-  Calendar, 
-  Check, 
-  AlertCircle,
-  TrendingUp,
-  Award,
-  ChevronRight
+import {
+  Users,
+  Plus,
+  Calendar,
+  Check,
+  Clock,
+  FolderPlus,
 } from 'lucide-react';
 
 interface TeamSquadsProgressViewProps {
@@ -18,6 +14,8 @@ interface TeamSquadsProgressViewProps {
   currentUser: Student;
   onUpdateTaskStatus: (squadId: string, taskId: string, newStatus: 'todo' | 'in-progress' | 'completed') => void;
   onAddProjectSquad: (squad: ProjectSquad) => void;
+  onCreateSquad?: (data: { projectTitle: string; description: string; phase: string; firstTaskTitle?: string }) => Promise<void>;
+  onToggleMilestone?: (squadId: string, milestoneId: string) => void;
   onAddTask?: (squadId: string, task: ProjectSquadTask) => void;
 }
 
@@ -25,15 +23,29 @@ export const TeamSquadsProgressView: React.FC<TeamSquadsProgressViewProps> = ({
   squads,
   currentUser,
   onUpdateTaskStatus,
-  onAddProjectSquad,
-  onAddTask
+  onCreateSquad,
+  onToggleMilestone,
+  onAddTask,
 }) => {
   const [activeSquadId, setActiveSquadId] = useState<string>(squads[0]?.id || '');
   const [showNewTaskModal, setShowNewTaskModal] = useState(false);
+  const [showNewSquadModal, setShowNewSquadModal] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskAssignee, setNewTaskAssignee] = useState(currentUser.name);
-  const [newTaskRole, setNewTaskRole] = useState('Full-Stack Dev');
-  const [newTaskDueDate, setNewTaskDueDate] = useState('Oct 30');
+  const [newTaskRole, setNewTaskRole] = useState('Builder');
+  const [newTaskDueDate, setNewTaskDueDate] = useState('This week');
+
+  const [newSquadTitle, setNewSquadTitle] = useState('');
+  const [newSquadDesc, setNewSquadDesc] = useState('');
+  const [newSquadPhase, setNewSquadPhase] = useState<'Ideation' | 'Prototyping' | 'Growth' | 'Validated'>('Prototyping');
+  const [newSquadFirstTask, setNewSquadFirstTask] = useState('');
+  const [creatingSquad, setCreatingSquad] = useState(false);
+
+  useEffect(() => {
+    if (squads.length > 0 && !squads.some(s => s.id === activeSquadId)) {
+      setActiveSquadId(squads[0].id);
+    }
+  }, [squads, activeSquadId]);
 
   const activeSquad = squads.find(s => s.id === activeSquadId) || squads[0];
 
@@ -44,26 +56,39 @@ export const TeamSquadsProgressView: React.FC<TeamSquadsProgressViewProps> = ({
     const newTask: ProjectSquadTask = {
       id: `task-${Date.now()}`,
       title: newTaskTitle.trim(),
-      assignedTo: newTaskAssignee,
+      assignedTo: newTaskAssignee || currentUser.name,
       assignedAvatar: currentUser.avatar,
-      role: newTaskRole,
+      role: newTaskRole || 'Builder',
       status: 'todo',
-      dueDate: newTaskDueDate
+      dueDate: newTaskDueDate || 'This week',
     };
-
-    const updatedTasks = [...activeSquad.tasks, newTask];
-    const completedCount = updatedTasks.filter(t => t.status === 'completed').length;
-    const progress = Math.round((completedCount / updatedTasks.length) * 100);
 
     if (onAddTask) {
       onAddTask(activeSquad.id, newTask);
-    } else {
-      activeSquad.tasks = updatedTasks;
-      activeSquad.progressPercentage = progress;
     }
 
     setNewTaskTitle('');
     setShowNewTaskModal(false);
+  };
+
+  const handleCreateSquad = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newSquadTitle.trim() || !onCreateSquad) return;
+    setCreatingSquad(true);
+    try {
+      await onCreateSquad({
+        projectTitle: newSquadTitle.trim(),
+        description: newSquadDesc.trim() || 'Team project workspace',
+        phase: newSquadPhase,
+        firstTaskTitle: newSquadFirstTask.trim() || undefined,
+      });
+      setNewSquadTitle('');
+      setNewSquadDesc('');
+      setNewSquadFirstTask('');
+      setShowNewSquadModal(false);
+    } finally {
+      setCreatingSquad(false);
+    }
   };
 
   return (
@@ -73,23 +98,36 @@ export const TeamSquadsProgressView: React.FC<TeamSquadsProgressViewProps> = ({
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-3 py-1 rounded-full border border-indigo-200 dark:border-indigo-800 mb-2">
             <Users className="w-3.5 h-3.5" />
-            Project Squads & Milestone Progress
+            Team Squads & Tasks
           </span>
           <h1 className="font-display font-bold text-2xl sm:text-3xl text-zinc-900 dark:text-zinc-100">
-            Who Gets What Part & Progress Tracking
+            Team Task Board
           </h1>
           <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1 max-w-2xl">
-            Coordinate shared projects, delegate responsibilities across roles, and track live completion data toward milestone deliveries.
+            Organize who is working on what part of your project and track your team&apos;s progress together.
           </p>
         </div>
 
-        <button
-          onClick={() => setShowNewTaskModal(true)}
-          className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-bold rounded-2xl shadow-sm transition-all active:scale-95 shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          Add Task / Responsibility
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {onCreateSquad && (
+            <button
+              onClick={() => setShowNewSquadModal(true)}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-xs font-bold rounded-2xl shadow-xs transition-all cursor-pointer"
+            >
+              <FolderPlus className="w-4 h-4" />
+              New Squad
+            </button>
+          )}
+          {activeSquad && (
+            <button
+              onClick={() => setShowNewTaskModal(true)}
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-bold rounded-2xl shadow-sm transition-all active:scale-95 cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              Add Task
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Squad Tabs */}
@@ -261,32 +299,47 @@ export const TeamSquadsProgressView: React.FC<TeamSquadsProgressViewProps> = ({
             {/* Milestones Timeline */}
             <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-xs space-y-4">
               <h3 className="font-display font-bold text-base text-zinc-900 dark:text-zinc-100">
-                Project Milestones
+                Milestones
               </h3>
-              <p className="text-xs text-zinc-500">Key delivery gates for this squad</p>
+              <p className="text-xs text-zinc-500">Click any milestone to mark it complete</p>
 
               <div className="space-y-4 pt-2">
-                {activeSquad.milestones.map((m, idx) => (
-                  <div key={m.id} className="flex items-start gap-3.5 relative">
-                    {idx < activeSquad.milestones.length - 1 && (
-                      <div className="absolute left-3.5 top-7 bottom-[-16px] w-0.5 bg-zinc-200 dark:bg-zinc-800" />
-                    )}
-                    <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 z-10 ${
-                      m.completed 
-                        ? 'bg-emerald-600 text-white' 
-                        : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 border border-zinc-300 dark:border-zinc-700'
-                    }`}>
-                      {m.completed ? <Check className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
-                    </div>
+                {activeSquad.milestones.length === 0 ? (
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">No milestones added yet.</p>
+                ) : (
+                  activeSquad.milestones.map((m, idx) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => onToggleMilestone && onToggleMilestone(activeSquad.id, m.id)}
+                      className="w-full text-left flex items-start gap-3.5 relative group cursor-pointer"
+                    >
+                      {idx < activeSquad.milestones.length - 1 && (
+                        <div className="absolute left-3.5 top-7 bottom-[-16px] w-0.5 bg-zinc-200 dark:bg-zinc-800" />
+                      )}
+                      <div
+                        className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 z-10 transition-colors ${
+                          m.completed
+                            ? 'bg-emerald-600 text-white'
+                            : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 border border-zinc-300 dark:border-zinc-700 group-hover:border-indigo-500'
+                        }`}
+                      >
+                        {m.completed ? <Check className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
+                      </div>
 
-                    <div>
-                      <h4 className={`font-semibold text-xs ${m.completed ? 'text-zinc-900 dark:text-zinc-100' : 'text-zinc-600 dark:text-zinc-400'}`}>
-                        {m.title}
-                      </h4>
-                      <span className="text-[11px] text-zinc-500">Target: {m.targetDate}</span>
-                    </div>
-                  </div>
-                ))}
+                      <div>
+                        <h4
+                          className={`font-semibold text-xs ${
+                            m.completed ? 'text-zinc-900 dark:text-zinc-100' : 'text-zinc-600 dark:text-zinc-400'
+                          }`}
+                        >
+                          {m.title}
+                        </h4>
+                        <span className="text-[11px] text-zinc-500">Target: {m.targetDate}</span>
+                      </div>
+                    </button>
+                  ))
+                )}
               </div>
             </div>
 
@@ -350,17 +403,22 @@ export const TeamSquadsProgressView: React.FC<TeamSquadsProgressViewProps> = ({
 
               <div>
                 <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                  Assignee Name
+                  Assigned To
                 </label>
-                <select
+                <input
+                  type="text"
+                  list="squad-members-list"
                   value={newTaskAssignee}
                   onChange={e => setNewTaskAssignee(e.target.value)}
+                  placeholder="Enter teammate name"
                   className="w-full bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 outline-hidden focus:border-indigo-600"
-                >
+                />
+                <datalist id="squad-members-list">
+                  <option value={currentUser.name} />
                   {activeSquad?.members.map((m, idx) => (
-                    <option key={idx} value={m.name}>{m.name} ({m.role})</option>
+                    <option key={idx} value={m.name} />
                   ))}
-                </select>
+                </datalist>
               </div>
 
               <div>
@@ -402,6 +460,100 @@ export const TeamSquadsProgressView: React.FC<TeamSquadsProgressViewProps> = ({
                   className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-xs transition-all"
                 >
                   Add Task
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* New Squad Modal */}
+      {showNewSquadModal && onCreateSquad && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-md w-full p-6 shadow-xl space-y-5 animate-fade-in">
+            <div className="flex items-center justify-between">
+              <h3 className="font-display font-bold text-lg text-zinc-900 dark:text-zinc-100">
+                Create New Squad
+              </h3>
+              <button
+                onClick={() => setShowNewSquadModal(false)}
+                className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateSquad} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                  Squad / Project Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. GEOVA Mobile UI"
+                  value={newSquadTitle}
+                  onChange={e => setNewSquadTitle(e.target.value)}
+                  className="w-full bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 outline-hidden focus:border-indigo-600"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                  What are you building?
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Clean student mobile experience"
+                  value={newSquadDesc}
+                  onChange={e => setNewSquadDesc(e.target.value)}
+                  className="w-full bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 outline-hidden focus:border-indigo-600"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                  Current Stage
+                </label>
+                <select
+                  value={newSquadPhase}
+                  onChange={e => setNewSquadPhase(e.target.value as any)}
+                  className="w-full bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 outline-hidden focus:border-indigo-600"
+                >
+                  <option value="Ideation">Ideation</option>
+                  <option value="Prototyping">Prototyping</option>
+                  <option value="Growth">Growth</option>
+                  <option value="Validated">Validated</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                  First Task (Optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Set up first screen layout"
+                  value={newSquadFirstTask}
+                  onChange={e => setNewSquadFirstTask(e.target.value)}
+                  className="w-full bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 outline-hidden focus:border-indigo-600"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowNewSquadModal(false)}
+                  className="px-4 py-2 text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={creatingSquad}
+                  className="px-5 py-2.5 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-60"
+                >
+                  {creatingSquad ? 'Creating...' : 'Create Squad'}
                 </button>
               </div>
             </form>

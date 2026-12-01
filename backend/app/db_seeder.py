@@ -1,197 +1,254 @@
-"""Seeds all extra tables in SQLite if they are empty."""
+"""Seeds all extra tables in SQLite with beginner-friendly + GEOVA dogfooding starter data."""
 from app.db import session, init_db
-from app.db_models import ProjectRow, ForumPostRow, ProjectSquadRow, PrepSessionRow, LibraryResourceRow
+from app.db_models import (
+    ProjectRow,
+    ForumPostRow,
+    ProjectSquadRow,
+    PrepSessionRow,
+    LibraryResourceRow,
+)
 import datetime
+
 
 def seed_all_tables():
     init_db()
     s = session()
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
 
-    # 1. Seed Projects
+    # 1. Seed Projects (Beginner-friendly + GEOVA itself so the team can dogfood)
     if s.query(ProjectRow).count() == 0:
         projects_seed = [
             ProjectRow(
-                id="visionary-crm",
-                title="VisionaryCRM - Enterprise Workflow Engine",
-                tagline="Distributed microservices CRM orchestrating sales telemetry with zero-downtime replication.",
+                id="geova-platform",
+                title="GEOVA Talent Platform (Our Build)",
+                tagline="A simple space where students build projects together, track tasks, and learn step by step.",
+                category="Web",
+                status="In Development",
+                image="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&auto=format&fit=crop&q=80",
+                creator={
+                    "name": "GEOVA Builders",
+                    "role": "Student Founders",
+                    "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80",
+                },
+                tags=["React", "FastAPI", "SQLite", "Tailwind"],
+                problem="New learners and student teams get overwhelmed by complex job boards and complicated developer tools.",
+                solution="We are building a clean, beginner-friendly workspace with real task tracking, simple guides, and project showcases.",
+                key_features=[
+                    "Simple role-based portals for Students, Schools, and Companies",
+                    "Live SQLite database storing real projects, tasks, and notes",
+                    "Beginner-friendly study checklist and practice questions",
+                ],
+                contribution="Full-stack UI design, FastAPI routes, and SQLite database persistence.",
+                technologies=["React", "TypeScript", "Tailwind CSS", "Python", "FastAPI", "SQLite"],
+                gallery=["https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&auto=format&fit=crop&q=80"],
+                live_demo_url="http://localhost:5173",
+                github_url="https://github.com/trezomulumba1-commits/geova-talent-ecosystem",
+                created_at=now,
+            ),
+            ProjectRow(
+                id="campus-study-planner",
+                title="Campus Study Planner",
+                tagline="A clean weekly checklist to organize class assignments and group study sessions.",
                 category="Web",
                 status="Validated",
-                image="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop&q=80",
-                creator={"name": "Alex Mwansa", "role": "Distributed Systems Engineer", "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80"},
-                tags=["React", "TypeScript", "FastAPI", "PostgreSQL", "Kafka"],
-                problem="High-frequency telemetry ingestion created locking bottlenecks across relational sales tables during peak operational quarters.",
-                solution="Architected an event-driven worker mesh utilizing Redis sliding-window queues and streaming bulk upserts into partitioned PostgreSQL.",
-                key_features=["Asynchronous distributed job worker mesh", "Real-time SSE event pipeline", "99.98% benchmark uptime"],
-                contribution="System Architecture, WebSocket ingestion engine, and Docker Compose orchestration.",
-                technologies=["React 19", "Tailwind CSS", "Python 3.12", "FastAPI", "Redis", "PostgreSQL"],
-                gallery=["https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop&q=80"],
-                live_demo_url="https://visionary-crm.demo.geova.ai",
-                github_url="https://github.com/alexmwansa/visionary-crm",
-                created_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                image="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=800&auto=format&fit=crop&q=80",
+                creator={
+                    "name": "Alex Mwansa",
+                    "role": "First-Year Builder",
+                    "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80",
+                },
+                tags=["HTML", "CSS", "JavaScript", "SQLite"],
+                problem="Students often miss small deadlines because class notes and tasks live across too many chats.",
+                solution="One clean page showing today's tasks, due dates, and a simple done checkbox.",
+                key_features=[
+                    "Add tasks in two clicks",
+                    "Color-coded due dates",
+                    "Works cleanly on phone and laptop",
+                ],
+                contribution="Frontend layout, local storage sync, and basic REST endpoints.",
+                technologies=["React", "Tailwind CSS", "FastAPI"],
+                gallery=["https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=800&auto=format&fit=crop&q=80"],
+                live_demo_url=None,
+                github_url=None,
+                created_at=now,
             ),
-            ProjectRow(
-                id="ecotrack",
-                title="EcoTrack - Real-Time Carbon Footprint Telemetry",
-                tagline="Telemetry dashboard tracking institutional logistics emissions via live IoT feeds.",
-                category="Data Science",
-                status="Validated",
-                image="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&auto=format&fit=crop&q=80",
-                creator={"name": "Sarah Jenkins", "role": "Data Systems Architect", "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300&auto=format&fit=crop&q=80"},
-                tags=["Python", "PyTorch", "Streamlit", "SQL", "Docker"],
-                problem="Logistics supply networks lack granular per-mile emissions data, causing inaccurate quarterly ESG filings.",
-                solution="Developed rolling average emissions models trained on OBD-II fleet tracking data.",
-                key_features=["Continuous inference pipeline", "Automated anomaly flags", "Exportable regulatory audit packages"],
-                contribution="Feature extraction, regression model training, and analytical visualization components.",
-                technologies=["Python", "Pandas", "Scikit-Learn", "PostgreSQL", "Grafana"],
-                gallery=["https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&auto=format&fit=crop&q=80"],
-                live_demo_url="https://ecotrack.demo.geova.ai",
-                github_url="https://github.com/sarahjenkins/ecotrack",
-                created_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            ),
-            ProjectRow(
-                id="mediconnect",
-                title="MediConnect - High-Contrast Clinical Portal",
-                tagline="WCAG AAA compliant health portal designed for geriatric accessibility and low-bandwidth clinics.",
-                category="Mobile",
-                status="Validated",
-                image="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&auto=format&fit=crop&q=80",
-                creator={"name": "Marcus Chen", "role": "Lead Frontend Architect", "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&auto=format&fit=crop&q=80"},
-                tags=["React Native", "TypeScript", "Accessibility", "Offline First"],
-                problem="Elderly patients in bandwidth-constrained rural settings struggle with bloated, multi-step portals.",
-                solution="Single-screen high contrast architecture operating with zero external telemetry and full SQLite local cache.",
-                key_features=["Sub-100KB initial payload", "Screen-reader optimized DOM nodes", "Instant offline sync"],
-                contribution="Frontend UI components, accessibility audits, and automated e2e testing.",
-                technologies=["React", "TypeScript", "Tailwind CSS", "IndexedDB"],
-                gallery=["https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&auto=format&fit=crop&q=80"],
-                live_demo_url="https://mediconnect.demo.geova.ai",
-                github_url="https://github.com/marcuschen/mediconnect",
-                created_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            )
         ]
         s.add_all(projects_seed)
 
-    # 2. Seed Forum Posts
+    # 2. Seed Forum Posts (Team Notes & Beginner Q&A)
     if s.query(ForumPostRow).count() == 0:
         forum_seed = [
             ForumPostRow(
                 id="p-1",
                 author_id="usr-student-001",
-                author="Alex Mwansa",
+                author="GEOVA Team",
                 author_avatar="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80",
-                role="Distributed Systems Engineer",
-                category="Interview Debrief",
-                title="Google L5 System Design Interview Experience & Key Takeaways (2026)",
-                content="Just finished my on-site round for L5 Full Stack. They focused heavily on multi-region database sharding with consistency trade-offs (CAP theorem in practice) and rate-limiting sliding windows in Redis. Here is my exact approach...",
-                tags=["System Design", "Google", "Distributed Systems"],
-                upvotes=48,
-                replies_count=14,
-                time_ago="2 hours ago",
-                created_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                role="Builder",
+                category="Project Feedback",
+                title="How we use this Notes board while building GEOVA",
+                content="Whenever we decide on a UI change, find a bug, or learn something new, we drop a quick note here so both of us stay in sync without digging through long chat threads.",
+                tags=["GEOVA", "DevLog", "Teamwork"],
+                upvotes=5,
+                replies_count=0,
+                time_ago="Today",
+                created_at=now,
             ),
             ForumPostRow(
                 id="p-2",
                 author_id="usr-student-002",
                 author="Marcus Chen",
                 author_avatar="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&auto=format&fit=crop&q=80",
-                role="AI / ML Engineer",
-                category="System Design",
-                title="How do you handle JWT revocation cleanly in microservices architecture?",
-                content="Looking for best practices when dealing with short-lived access tokens vs refresh tokens stored in secure httpOnly cookies. Is Redis blacklist better or public key verification with short expiration?",
-                tags=["Security", "JWT", "Microservices", "Auth"],
-                upvotes=32,
-                replies_count=9,
-                time_ago="5 hours ago",
-                created_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            )
+                role="Student Builder",
+                category="Career Advice",
+                title="Beginner tip: Start small — ship one working screen at a time",
+                content="You do not need complex architecture to build something real. Pick one user problem, connect one form to one database table, test it, and improve it step by step.",
+                tags=["Beginners", "Tips", "Learning"],
+                upvotes=8,
+                replies_count=0,
+                time_ago="Yesterday",
+                created_at=now,
+            ),
         ]
         s.add_all(forum_seed)
 
-    # 3. Seed Project Squads
+    # 3. Seed Project Squads (GEOVA Build Team — ready to dogfood!)
     if s.query(ProjectSquadRow).count() == 0:
         squads_seed = [
             ProjectSquadRow(
-                id="squad-distributed-db",
-                name="Distributed Consensus Engine",
-                tagline="Building a Raft-compliant key-value store in Rust & TypeScript",
+                id="squad-geova-builders",
+                name="GEOVA Development Squad",
+                tagline="Building our clean, beginner-friendly career & project platform together.",
                 icon="Layers",
                 color="indigo",
-                current_sprint="Sprint 4: Consensus Failover",
-                progress_percentage=82,
+                current_sprint="Prototyping",
+                progress_percentage=33,
                 members=[
-                    {"name": "Alex Mwansa", "role": "Lead Architect", "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80"},
-                    {"name": "Sarah Jenkins", "role": "Systems Verification", "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300&auto=format&fit=crop&q=80"}
+                    {
+                        "name": "Treasure (Lead)",
+                        "role": "Product & Frontend",
+                        "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80",
+                    },
+                    {
+                        "name": "Co-Builder",
+                        "role": "Backend & Testing",
+                        "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&auto=format&fit=crop&q=80",
+                    },
                 ],
                 tasks=[
-                    {"id": "t-1", "title": "Implement Raft leader heartbeat timeout logic", "status": "completed", "priority": "high", "assignee": {"name": "Alex Mwansa", "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80"}},
-                    {"id": "t-2", "title": "Fuzz testing network partition simulations", "status": "completed", "priority": "high", "assignee": {"name": "Sarah Jenkins", "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300&auto=format&fit=crop&q=80"}},
-                    {"id": "t-3", "title": "Expose Prometheus telemetry endpoint for replica latency", "status": "in-progress", "priority": "medium", "assignee": {"name": "Alex Mwansa", "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80"}}
+                    {
+                        "id": "t-1",
+                        "title": "Keep the dashboard simple and easy for first-time users",
+                        "assignedTo": "Treasure (Lead)",
+                        "assignedAvatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80",
+                        "role": "Frontend",
+                        "status": "completed",
+                        "dueDate": "This week",
+                    },
+                    {
+                        "id": "t-2",
+                        "title": "Test creating a real project and squad task in SQLite",
+                        "assignedTo": "Co-Builder",
+                        "assignedAvatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&auto=format&fit=crop&q=80",
+                        "role": "Backend",
+                        "status": "in-progress",
+                        "dueDate": "This week",
+                    },
+                    {
+                        "id": "t-3",
+                        "title": "Walk through the live demo with our lecturer",
+                        "assignedTo": "Treasure (Lead)",
+                        "assignedAvatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80",
+                        "role": "Demo",
+                        "status": "todo",
+                        "dueDate": "Next week",
+                    },
+                    {
+                        "_kind": "milestone",
+                        "id": "ms-1",
+                        "title": "Simple UI & Login Working",
+                        "targetDate": "Done",
+                        "completed": True,
+                    },
+                    {
+                        "_kind": "milestone",
+                        "id": "ms-2",
+                        "title": "Real Team Dogfooding Active",
+                        "targetDate": "This week",
+                        "completed": False,
+                    },
+                    {
+                        "_kind": "milestone",
+                        "id": "ms-3",
+                        "title": "Ready for Lecturer Review",
+                        "targetDate": "Next week",
+                        "completed": False,
+                    },
                 ],
-                created_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                created_at=now,
             )
         ]
         s.add_all(squads_seed)
 
-    # 4. Seed Prep Sessions
+    # 4. Seed Prep Sessions (Beginner-friendly practice sessions)
     if s.query(PrepSessionRow).count() == 0:
         prep_seed = [
             PrepSessionRow(
                 id="session-1",
-                date_month="OCT",
-                date_day="24",
-                title="Distributed Systems & Database Sharding Round",
-                time_range="2:00 PM - 3:15 PM",
-                type="technical",
+                date_month="DEC",
+                date_day="05",
+                title="Explain Your Project in 3 Minutes (Beginner Practice)",
+                time_range="2:00 PM - 2:30 PM",
+                type="behavioral",
                 link_available=True,
-                created_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                created_at=now,
             ),
             PrepSessionRow(
                 id="session-2",
-                date_month="OCT",
-                date_day="28",
-                title="Cross-Functional Conflict & Leadership Behavioral",
+                date_month="DEC",
+                date_day="10",
+                title="Basic Coding & Problem-Solving Warmup",
                 time_range="10:00 AM - 10:45 AM",
-                type="behavioral",
-                link_available=False,
-                created_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            )
+                type="technical",
+                link_available=True,
+                created_at=now,
+            ),
         ]
         s.add_all(prep_seed)
 
-    # 5. Seed Library Resources
+    # 5. Seed Library Resources (Practical beginner learning checklist)
     if s.query(LibraryResourceRow).count() == 0:
         resources_seed = [
             LibraryResourceRow(
                 id="res-1",
                 section="technical",
-                category="System Architecture",
-                title="Consistent Hashing & Virtual Nodes Masterclass",
-                duration="22 mins",
+                category="Version Control",
+                title="Git & GitHub Basics: Pull, Commit, and Push Safely",
+                duration="10 mins",
                 completed=True,
-                image="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=600&auto=format&fit=crop&q=80",
-                created_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                image="https://images.unsplash.com/photo-1556075798-4825dfaaf498?w=600&auto=format&fit=crop&q=80",
+                created_at=now,
             ),
             LibraryResourceRow(
                 id="res-2",
                 section="technical",
-                category="Concurrency",
-                title="Optimistic Locking vs Pessimistic Locking under Load",
-                duration="18 mins",
+                category="Web Fundamentals",
+                title="How React Components Talk to a FastAPI + SQLite Backend",
+                duration="15 mins",
                 completed=False,
-                image="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
-                created_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                image="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&auto=format&fit=crop&q=80",
+                created_at=now,
             ),
             LibraryResourceRow(
                 id="res-3",
                 section="behavioral",
-                category="STAR Framework",
-                title="Structuring High-Impact Conflict Resolution Stories",
-                duration="15 mins",
-                completed=True,
-                image="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600&auto=format&fit=crop&q=80",
-                created_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            )
+                category="Communication",
+                title="How to Talk About Your Team Project Clearly (Even as a Beginner)",
+                duration="10 mins",
+                completed=False,
+                image="https://images.unsplash.com/photo-1515169067868-5387ec356754?w=600&auto=format&fit=crop&q=80",
+                created_at=now,
+            ),
         ]
         s.add_all(resources_seed)
 
     s.commit()
-

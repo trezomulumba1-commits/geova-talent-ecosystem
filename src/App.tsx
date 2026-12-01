@@ -54,6 +54,7 @@ import { ConnectModal } from './components/modals/ConnectModal';
 import { SettingsModal } from './components/modals/SettingsModal';
 import { UserProfileModal } from './components/modals/UserProfileModal';
 import { PostOpportunityModal } from './components/modals/PostOpportunityModal';
+import { CreateProjectModal } from './components/modals/CreateProjectModal';
 
 import { LoadingScreen } from './components/common/LoadingScreen';
 import { LoginPage } from './pages/LoginPage';
@@ -68,9 +69,12 @@ import {
   toggleCollabInterest,
   sendConnectionRequest,
   fetchProjects,
+  createProject,
   fetchProjectSquads,
+  createProjectSquad,
   updateSquadTaskStatus,
   addSquadTask,
+  toggleSquadMilestone,
   fetchPrepSessions,
   fetchLibraryResources,
   toggleLibraryResourceComplete,
@@ -187,7 +191,11 @@ export function App() {
           if (loadedProjects.length > 0) setProjects(loadedProjects);
           if (loadedSquads.length > 0) setSquads(loadedSquads);
           if (loadedSessions.length > 0) setSessions(loadedSessions);
-          if (loadedResources.length > 0) setResources(loadedResources);
+          if (loadedResources.length > 0) {
+            setResources(loadedResources);
+            const done = loadedResources.filter(r => r.completed).length;
+            setReadinessScore(Math.round((done / loadedResources.length) * 100));
+          }
         }
       } catch (err) {
         console.error('Failed to load live database records:', err);
@@ -205,7 +213,7 @@ export function App() {
         if (s.id === squadId) {
           const updatedTasks = s.tasks.map(t => t.id === taskId ? { ...t, status: newStatus } : t);
           const completedCount = updatedTasks.filter(t => t.status === 'completed').length;
-          const progressPercentage = Math.round((completedCount / updatedTasks.length) * 100);
+          const progressPercentage = updatedTasks.length ? Math.round((completedCount / updatedTasks.length) * 100) : 0;
           return { ...s, tasks: updatedTasks, progressPercentage };
         }
         return s;
@@ -224,17 +232,80 @@ export function App() {
         if (s.id === squadId) {
           const updatedTasks = [...s.tasks, task];
           const completedCount = updatedTasks.filter(t => t.status === 'completed').length;
-          const progressPercentage = Math.round((completedCount / updatedTasks.length) * 100);
+          const progressPercentage = updatedTasks.length ? Math.round((completedCount / updatedTasks.length) * 100) : 0;
           return { ...s, tasks: updatedTasks, progressPercentage };
         }
         return s;
       })
     );
     try {
-      await addSquadTask(squadId, { title: task.title, priority: task.priority });
+      const updatedSquad = await addSquadTask(squadId, {
+        title: task.title,
+        assignedTo: task.assignedTo,
+        assignedAvatar: task.assignedAvatar,
+        role: task.role,
+        dueDate: task.dueDate,
+      });
+      if (updatedSquad && updatedSquad.id) {
+        setSquads(prev => prev.map(s => (s.id === squadId ? updatedSquad : s)));
+      }
     } catch (e) {
       console.warn('Could not persist new squad task in DB:', e);
     }
+  };
+
+  const handleCreateSquad = async (data: {
+    projectTitle: string;
+    description: string;
+    phase: string;
+    firstTaskTitle?: string;
+  }) => {
+    const created = await createProjectSquad(data);
+    setSquads(prev => [created, ...prev]);
+  };
+
+  const handleToggleMilestone = async (squadId: string, milestoneId: string) => {
+    setSquads(prev =>
+      prev.map(s => {
+        if (s.id === squadId) {
+          return {
+            ...s,
+            milestones: s.milestones.map(m => (m.id === milestoneId ? { ...m, completed: !m.completed } : m)),
+          };
+        }
+        return s;
+      })
+    );
+    try {
+      await toggleSquadMilestone(squadId, milestoneId);
+    } catch (e) {
+      console.warn('Could not persist milestone toggle in DB:', e);
+    }
+  };
+
+  const handleCreateProject = async (data: {
+    title: string;
+    tagline: string;
+    category: 'Web' | 'Mobile' | 'AI/ML' | 'Design' | 'Data Science';
+    status: 'In Development' | 'Validated' | 'Completed';
+    tags: string[];
+    problem: string;
+    solution: string;
+    githubUrl?: string;
+  }) => {
+    const created = await createProject({
+      title: data.title,
+      tagline: data.tagline,
+      category: data.category,
+      status: data.status,
+      tags: data.tags,
+      problem: data.problem,
+      solution: data.solution,
+      technologies: data.tags,
+      githubUrl: data.githubUrl,
+    });
+    setProjects(prev => [created, ...prev]);
+    setSelectedProjectId(created.id);
   };
 
   // Review Feedback Data
@@ -243,6 +314,7 @@ export function App() {
   // Modal states
   const [applyOpp, setApplyOpp] = useState<Opportunity | null>(null);
   const [createCollabOpen, setCreateCollabOpen] = useState(false);
+  const [createProjectOpen, setCreateProjectOpen] = useState(false);
   const [connectData, setConnectData] = useState<{ id?: string; name: string; role?: string } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [userProfileModalOpen, setUserProfileModalOpen] = useState(false);
@@ -485,6 +557,8 @@ export function App() {
                 students={students}
                 companies={companies}
                 opportunities={opportunities}
+                squads={squads}
+                resources={resources}
                 readinessScore={readinessScore}
                 onNavigate={view => {
                   if (view === ('hub' as any)) {
@@ -512,6 +586,8 @@ export function App() {
                   setPrepView('arena');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
+                onUpdateTaskStatus={handleUpdateTaskStatus}
+                onOpenCreateProject={() => setCreateProjectOpen(true)}
               />
             )}
 
@@ -535,6 +611,7 @@ export function App() {
                 onOpenCompany={handleOpenCompany}
                 onOpenOpportunity={handleOpenOpportunity}
                 onConnectStudent={s => setConnectData({ id: s.id, name: s.name, role: s.role })}
+                onOpenCreateProject={() => setCreateProjectOpen(true)}
               />
             )}
 
@@ -597,6 +674,8 @@ export function App() {
                 currentUser={currentUser}
                 onUpdateTaskStatus={handleUpdateTaskStatus}
                 onAddProjectSquad={squad => setSquads(prev => [squad, ...prev])}
+                onCreateSquad={handleCreateSquad}
+                onToggleMilestone={handleToggleMilestone}
                 onAddTask={handleAddTaskToSquad}
               />
             )}
@@ -774,6 +853,13 @@ export function App() {
           companyLogo={companies[0]?.logo || currentUser.avatar}
           onClose={() => setPostOppOpen(false)}
           onSubmit={handleCreateOpportunity}
+        />
+      )}
+
+      {createProjectOpen && (
+        <CreateProjectModal
+          onClose={() => setCreateProjectOpen(false)}
+          onSubmit={handleCreateProject}
         />
       )}
     </div>

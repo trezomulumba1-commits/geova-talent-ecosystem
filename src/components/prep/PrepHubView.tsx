@@ -57,13 +57,13 @@ export const PrepHubView: React.FC<PrepHubViewProps> = ({
         <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="space-y-2 text-center sm:text-left">
             <span className="bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 text-xs font-bold px-3 py-1 rounded-full inline-block">
-              Technical Interview Readiness
+              Learn & Practice
             </span>
             <h1 className="font-display font-bold text-2xl sm:text-3xl text-zinc-900 dark:text-zinc-100">
-              Welcome back, {currentUser.name}
+              Hi {currentUser.name.split(' ')[0]}, ready to practice?
             </h1>
             <p className="text-sm text-zinc-600 dark:text-zinc-400 max-w-md leading-relaxed">
-              Your overall interview readiness is pacing ahead of 82% of candidates. Complete 2 more mock scenarios to hit your 90% target.
+              Work through beginner study guides and try short practice questions at your own pace.
             </p>
           </div>
 
@@ -239,10 +239,10 @@ export const PrepHubView: React.FC<PrepHubViewProps> = ({
             <VectorDrawIcon name="discover" size="lg" badgeTheme="indigo" delay={0.1} />
             <div>
               <h3 className="font-display font-bold text-base text-zinc-900 dark:text-zinc-100 group-hover:text-indigo-600 dark:text-indigo-400 transition-colors">
-                Company Research
+                Beginner Study Guides
               </h3>
               <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
-                Deep dive into Google, Meta, Nebula AI, and FinFlow rubrics.
+                Short step-by-step guides on Git, APIs, React, and explaining your code.
               </p>
             </div>
           </motion.div>
@@ -259,10 +259,10 @@ export const PrepHubView: React.FC<PrepHubViewProps> = ({
             <VectorDrawIcon name="showcase" size="lg" badgeTheme="indigo" delay={0.15} />
             <div>
               <h3 className="font-display font-bold text-base text-zinc-900 dark:text-zinc-100 group-hover:text-indigo-600 dark:text-indigo-400 transition-colors">
-                Mock Interview
+                Practice Arena
               </h3>
               <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
-                Simulate 1-on-1 video interviews with real-time feedback.
+                Try simple practice questions and get instant feedback on your answers.
               </p>
             </div>
           </motion.div>
@@ -279,35 +279,35 @@ export const PrepHubView: React.FC<PrepHubViewProps> = ({
             <VectorDrawIcon name="connect" size="lg" badgeTheme="indigo" delay={0.2} />
             <div>
               <h3 className="font-display font-bold text-base text-zinc-900 dark:text-zinc-100 group-hover:text-indigo-600 dark:text-indigo-400 transition-colors">
-                Behavioral Prep
+                Teamwork & Story Prep
               </h3>
               <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
-                Structure stories using STAR and leadership principles.
+                Practice explaining your team role, challenges, and what you built.
               </p>
             </div>
           </motion.div>
 
-          {/* System Architecture Lab (Experimental) */}
+          {/* System Architecture Lab (Optional Advanced) */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false, margin: '-20px' }}
             transition={{ duration: 0.4, delay: 0.25 }}
             onClick={() => onNavigatePrep('system-architect')}
-            className="bg-white border border-[#3525cd]/40 rounded-2xl p-5 shadow-xs hover:shadow-md transition-all cursor-pointer group flex items-start gap-4 sm:col-span-2 relative overflow-hidden"
+            className="bg-white border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-xs hover:shadow-md transition-all cursor-pointer group flex items-start gap-4 sm:col-span-2 relative overflow-hidden"
           >
             <VectorDrawIcon name="connect" size="lg" badgeTheme="dark" delay={0.25} />
             <div className="flex-1">
               <div className="flex items-center gap-2">
                 <h3 className="font-display font-bold text-base text-zinc-900 dark:text-zinc-100 group-hover:text-indigo-600 dark:text-indigo-400 transition-colors">
-                  System Architecture Live Simulation Lab
+                  Visual System Sandbox
                 </h3>
-                <span className="bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
-                  Interactive Simulator
+                <span className="bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                  Optional / Advanced
                 </span>
               </div>
               <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
-                Simulate high-concurrency 100k RPS traffic loads, test failover chaos injection, inspect latencies, and get Gemini AI reliability audits.
+                Explore how web servers, caches, and databases connect together visually when you are ready.
               </p>
             </div>
             <ArrowRight className="w-5 h-5 text-indigo-600 dark:text-indigo-400 self-center shrink-0 hidden sm:block group-hover:translate-x-1 transition-transform" />

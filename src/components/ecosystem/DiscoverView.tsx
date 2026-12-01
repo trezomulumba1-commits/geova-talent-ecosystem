@@ -12,7 +12,8 @@ import {
   ExternalLink,
   MapPin,
   Clock,
-  DollarSign
+  DollarSign,
+  Plus
 } from 'lucide-react';
 
 interface DiscoverViewProps {
@@ -26,6 +27,7 @@ interface DiscoverViewProps {
   onOpenCompany: (companyId: string) => void;
   onOpenOpportunity: (opportunityId: string) => void;
   onConnectStudent: (student: Student) => void;
+  onOpenCreateProject?: () => void;
 }
 
 export const DiscoverView: React.FC<DiscoverViewProps> = ({
@@ -38,7 +40,8 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
   onOpenProject,
   onOpenCompany,
   onOpenOpportunity,
-  onConnectStudent
+  onConnectStudent,
+  onOpenCreateProject
 }) => {
   const [activeTab, setActiveTab] = useState<'students' | 'projects' | 'companies' | 'opportunities'>(initialTab);
   const [searchQuery, setSearchQuery] = useState('');
@@ -106,23 +109,35 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Header Banner */}
-      <div>
-        <h1 className="font-display font-bold text-2xl sm:text-3xl text-[#0b1c30]">
-          Discover Ecosystem
-        </h1>
-        <p className="text-sm text-[#464555] mt-1">
-          Explore validated student builders, shipped projects, top tech companies, and active hiring opportunities.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display font-bold text-2xl sm:text-3xl text-zinc-900 dark:text-zinc-100">
+            Explore
+          </h1>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
+            Browse projects, student builders, companies, and open opportunities.
+          </p>
+        </div>
+
+        {onOpenCreateProject && (
+          <button
+            onClick={onOpenCreateProject}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer shrink-0"
+          >
+            <Plus className="w-4 h-4" />
+            Add Project
+          </button>
+        )}
       </div>
 
       {/* Tabs Row */}
-      <div className="flex items-center gap-2 border-b border-[#c7c4d8]/40 pb-2 overflow-x-auto no-scrollbar">
+      <div className="flex items-center gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2 overflow-x-auto no-scrollbar">
         <button
           onClick={() => { setActiveTab('projects'); setSelectedFilter('All'); }}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
             activeTab === 'projects'
-              ? 'bg-[#3525cd] text-white shadow-xs'
-              : 'text-[#464555] hover:bg-[#e5eeff]/60'
+              ? 'bg-zinc-900 dark:bg-white dark:text-zinc-900 text-white shadow-xs'
+              : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:bg-zinc-800'
           }`}
         >
           <Code2 className="w-4 h-4" />
@@ -133,8 +148,8 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
           onClick={() => { setActiveTab('students'); setSelectedFilter('All'); }}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
             activeTab === 'students'
-              ? 'bg-[#3525cd] text-white shadow-xs'
-              : 'text-[#464555] hover:bg-[#e5eeff]/60'
+              ? 'bg-zinc-900 dark:bg-white dark:text-zinc-900 text-white shadow-xs'
+              : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:bg-zinc-800'
           }`}
         >
           <Users className="w-4 h-4" />
@@ -145,8 +160,8 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
           onClick={() => { setActiveTab('companies'); setSelectedFilter('All'); }}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
             activeTab === 'companies'
-              ? 'bg-[#3525cd] text-white shadow-xs'
-              : 'text-[#464555] hover:bg-[#e5eeff]/60'
+              ? 'bg-zinc-900 dark:bg-white dark:text-zinc-900 text-white shadow-xs'
+              : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:bg-zinc-800'
           }`}
         >
           <Building2 className="w-4 h-4" />
@@ -157,8 +172,8 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
           onClick={() => { setActiveTab('opportunities'); setSelectedFilter('All'); }}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
             activeTab === 'opportunities'
-              ? 'bg-[#3525cd] text-white shadow-xs'
-              : 'text-[#464555] hover:bg-[#e5eeff]/60'
+              ? 'bg-zinc-900 dark:bg-white dark:text-zinc-900 text-white shadow-xs'
+              : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:bg-zinc-800'
           }`}
         >
           <Briefcase className="w-4 h-4" />
@@ -169,13 +184,13 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
       {/* Search & Category Filter Bar */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#777587]" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-400" />
           <input
             type="text"
             placeholder={`Search ${activeTab}...`}
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            className="w-full bg-white border border-[#c7c4d8]/60 focus:border-[#3525cd] focus:ring-1 focus:ring-[#3525cd] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#0b1c30] placeholder-[#777587] outline-hidden shadow-2xs transition-all"
+            className="w-full bg-white border border-zinc-200 dark:border-zinc-800 focus:border-[#3525cd] focus:ring-1 focus:ring-[#3525cd] rounded-xl pl-10 pr-4 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder-[#777587] outline-hidden shadow-2xs transition-all"
           />
         </div>
 
@@ -186,8 +201,8 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
               onClick={() => setSelectedFilter(opt)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                 selectedFilter === opt
-                  ? 'bg-[#3525cd] text-white'
-                  : 'bg-white border border-[#c7c4d8]/50 text-[#464555] hover:bg-[#eff4ff]'
+                  ? 'bg-zinc-900 dark:bg-white dark:text-zinc-900 text-white'
+                  : 'bg-white border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-indigo-50 dark:bg-indigo-950/60'
               }`}
             >
               {opt}
@@ -203,16 +218,16 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
             <div
               key={project.id}
               onClick={() => onOpenProject(project.id)}
-              className="bg-white border border-[#c7c4d8]/60 rounded-2xl overflow-hidden p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer group flex flex-col justify-between"
+              className="bg-white border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer group flex flex-col justify-between"
             >
               <div>
-                <div className="w-full h-44 rounded-xl overflow-hidden mb-4 bg-[#eff4ff] relative border border-[#e5eeff]">
+                <div className="w-full h-44 rounded-xl overflow-hidden mb-4 bg-indigo-50 dark:bg-indigo-950/60 relative border border-zinc-200 dark:border-zinc-800">
                   <img
                     src={project.image}
                     alt={project.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <div className="absolute top-2.5 left-2.5 bg-white/95 backdrop-blur-xs text-[#0b1c30] text-xs font-bold px-2.5 py-0.5 rounded-full shadow-xs flex items-center gap-1.5 border border-[#c7c4d8]/40">
+                  <div className="absolute top-2.5 left-2.5 bg-white/95 backdrop-blur-xs text-zinc-900 dark:text-zinc-100 text-xs font-bold px-2.5 py-0.5 rounded-full shadow-xs flex items-center gap-1.5 border border-zinc-200 dark:border-zinc-800">
                     <GeovaLogo size="xs" />
                     <span>{project.status}</span>
                   </div>
@@ -221,16 +236,16 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
                   </span>
                 </div>
 
-                <h3 className="font-display font-bold text-lg text-[#0b1c30] group-hover:text-[#3525cd] transition-colors">
+                <h3 className="font-display font-bold text-lg text-zinc-900 dark:text-zinc-100 group-hover:text-indigo-600 dark:text-indigo-400 transition-colors">
                   {project.title}
                 </h3>
-                <p className="text-xs text-[#464555] mt-1 mb-4 line-clamp-2 leading-relaxed">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 mb-4 line-clamp-2 leading-relaxed">
                   {project.tagline}
                 </p>
 
                 <div className="flex flex-wrap gap-1.5 mb-4">
                   {project.tags.slice(0, 4).map(t => (
-                    <span key={t} className="text-[11px] bg-[#eff4ff] text-[#3525cd] font-medium px-2 py-0.5 rounded-md">
+                    <span key={t} className="text-[11px] bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-medium px-2 py-0.5 rounded-md">
                       {t}
                     </span>
                   ))}
@@ -244,9 +259,9 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
                     alt={project.creator.name}
                     className="w-7 h-7 rounded-full object-cover border border-[#c7c4d8]"
                   />
-                  <span className="text-xs font-semibold text-[#0b1c30]">{project.creator.name}</span>
+                  <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">{project.creator.name}</span>
                 </div>
-                <span className="text-xs font-bold text-[#3525cd] group-hover:underline">
+                <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 group-hover:underline">
                   View Specs →
                 </span>
               </div>
@@ -261,7 +276,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
           {filteredStudents.map(student => (
             <div
               key={student.id}
-              className="bg-white border border-[#c7c4d8]/60 rounded-2xl p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:shadow-md transition-all flex flex-col justify-between"
+              className="bg-white border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:shadow-md transition-all flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between gap-3 mb-4">
@@ -273,19 +288,19 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
                         className="w-14 h-14 rounded-2xl object-cover border border-[#eceef3]"
                       />
                       {student.verified && (
-                        <CheckCircle2 className="w-4 h-4 text-[#3525cd] bg-white rounded-full absolute -bottom-1 -right-1" />
+                        <CheckCircle2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400 bg-white rounded-full absolute -bottom-1 -right-1" />
                       )}
                     </div>
                     <div>
                       <h3 
                         onClick={() => onOpenStudent(student.id)}
-                        className="font-display font-bold text-base text-[#0b1c30] hover:text-[#3525cd] cursor-pointer"
+                        className="font-display font-bold text-base text-zinc-900 dark:text-zinc-100 hover:text-indigo-600 dark:text-indigo-400 cursor-pointer"
                       >
                         {student.name}
                       </h3>
-                      <p className="text-xs text-[#464555] font-medium">{student.role}</p>
+                      <p className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">{student.role}</p>
                       <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full mt-1 ${
-                        student.available ? 'bg-[#e8f5e9] text-[#2e7d32]' : 'bg-[#eceef3] text-[#777587]'
+                        student.available ? 'bg-[#e8f5e9] text-[#2e7d32]' : 'bg-[#eceef3] text-zinc-500 dark:text-zinc-400'
                       }`}>
                         {student.statusText || (student.available ? 'Available' : 'Busy')}
                       </span>
@@ -293,13 +308,13 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
                   </div>
                 </div>
 
-                <p className="text-xs text-[#464555] line-clamp-3 mb-4 leading-relaxed">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-3 mb-4 leading-relaxed">
                   {student.about}
                 </p>
 
                 <div className="flex flex-wrap gap-1.5 mb-4">
                   {student.skills.slice(0, 5).map(skill => (
-                    <span key={skill} className="text-[11px] bg-[#f8f9ff] border border-[#e5eeff] text-[#464555] px-2 py-0.5 rounded-md font-medium">
+                    <span key={skill} className="text-[11px] bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 px-2 py-0.5 rounded-md font-medium">
                       {skill}
                     </span>
                   ))}
@@ -309,13 +324,13 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
               <div className="flex items-center gap-2 pt-3 border-t border-[#eceef3]">
                 <button
                   onClick={() => onOpenStudent(student.id)}
-                  className="flex-1 text-center py-2 rounded-xl bg-[#eff4ff] text-[#3525cd] hover:bg-[#3525cd] hover:text-white text-xs font-semibold transition-all"
+                  className="flex-1 text-center py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 hover:bg-zinc-900 dark:bg-white dark:text-zinc-900 hover:text-white text-xs font-semibold transition-all"
                 >
                   View Profile
                 </button>
                 <button
                   onClick={() => onConnectStudent(student)}
-                  className="px-4 py-2 rounded-xl bg-white border border-[#c7c4d8]/70 hover:bg-[#f8f9ff] text-[#0b1c30] text-xs font-semibold transition-colors"
+                  className="px-4 py-2 rounded-xl bg-white border border-[#c7c4d8]/70 hover:bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-xs font-semibold transition-colors"
                 >
                   Connect
                 </button>
@@ -332,7 +347,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
             <div
               key={company.id}
               onClick={() => onOpenCompany(company.id)}
-              className="bg-white border border-[#c7c4d8]/60 rounded-2xl p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer group flex flex-col justify-between"
+              className="bg-white border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer group flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start gap-4 mb-4">
@@ -345,31 +360,31 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <h3 className="font-display font-bold text-base text-[#0b1c30] group-hover:text-[#3525cd] transition-colors">
+                      <h3 className="font-display font-bold text-base text-zinc-900 dark:text-zinc-100 group-hover:text-indigo-600 dark:text-indigo-400 transition-colors">
                         {company.name}
                       </h3>
                       {company.verified && (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#3525cd]" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                       )}
                     </div>
-                    <p className="text-xs text-[#464555] font-medium">{company.industry}</p>
-                    <p className="text-[11px] text-[#777587] flex items-center gap-1 mt-0.5">
+                    <p className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">{company.industry}</p>
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1 mt-0.5">
                       <MapPin className="w-3 h-3" />
                       {company.location}
                     </p>
                   </div>
                 </div>
 
-                <p className="text-xs text-[#464555] line-clamp-3 mb-4 leading-relaxed">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-3 mb-4 leading-relaxed">
                   {company.about}
                 </p>
               </div>
 
               <div className="flex items-center justify-between pt-3 border-t border-[#eceef3] text-xs">
-                <span className="font-semibold text-[#3525cd] bg-[#e5eeff] px-2.5 py-0.5 rounded-full">
+                <span className="font-semibold text-indigo-600 dark:text-indigo-400 bg-zinc-100 dark:bg-zinc-800 px-2.5 py-0.5 rounded-full">
                   {company.activeRolesCount} Active Roles
                 </span>
-                <span className="font-bold text-[#0b1c30] group-hover:text-[#3525cd] flex items-center gap-1">
+                <span className="font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
                   Company Specs →
                 </span>
               </div>
@@ -385,7 +400,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
             <div
               key={opp.id}
               onClick={() => onOpenOpportunity(opp.id)}
-              className="bg-white border border-[#c7c4d8]/60 rounded-2xl p-6 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer group flex flex-col justify-between"
+              className="bg-white border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer group flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between gap-4 mb-4">
@@ -396,40 +411,40 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
                       className="w-12 h-12 rounded-xl object-contain border border-[#eceef3] p-1 shadow-2xs"
                     />
                     <div>
-                      <h3 className="font-display font-bold text-lg text-[#0b1c30] group-hover:text-[#3525cd] transition-colors">
+                      <h3 className="font-display font-bold text-lg text-zinc-900 dark:text-zinc-100 group-hover:text-indigo-600 dark:text-indigo-400 transition-colors">
                         {opp.title}
                       </h3>
-                      <p className="text-xs text-[#464555] font-medium">{opp.companyName}</p>
+                      <p className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">{opp.companyName}</p>
                     </div>
                   </div>
 
-                  <span className="text-xs font-bold px-3 py-1 bg-[#eff4ff] text-[#3525cd] rounded-full shrink-0">
+                  <span className="text-xs font-bold px-3 py-1 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 rounded-full shrink-0">
                     {opp.type}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 p-3 bg-[#f8f9ff] rounded-xl mb-4 text-xs text-[#464555] border border-[#e5eeff]">
+                <div className="grid grid-cols-3 gap-2 p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl mb-4 text-xs text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800">
                   <div className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#777587]" />
+                    <MapPin className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
                     <span className="truncate">{opp.location}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[#777587]" />
+                    <Clock className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
                     <span className="truncate">{opp.duration}</span>
                   </div>
-                  <div className="flex items-center gap-1.5 font-semibold text-[#0b1c30]">
-                    <DollarSign className="w-3.5 h-3.5 text-[#3525cd]" />
+                  <div className="flex items-center gap-1.5 font-semibold text-zinc-900 dark:text-zinc-100">
+                    <DollarSign className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                     <span className="truncate">{opp.stipend.split('/')[0]}</span>
                   </div>
                 </div>
 
-                <p className="text-xs text-[#464555] line-clamp-2 mb-4 leading-relaxed">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2 mb-4 leading-relaxed">
                   {opp.overview}
                 </p>
 
                 <div className="flex flex-wrap gap-1.5 mb-4">
                   {opp.tags.map(tag => (
-                    <span key={tag} className="text-[11px] bg-white border border-[#c7c4d8]/60 text-[#464555] px-2 py-0.5 rounded-md font-medium">
+                    <span key={tag} className="text-[11px] bg-white border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 px-2 py-0.5 rounded-md font-medium">
                       {tag}
                     </span>
                   ))}
@@ -443,9 +458,9 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
                     alt={opp.hiringManager.name}
                     className="w-6 h-6 rounded-full object-cover border border-[#c7c4d8]"
                   />
-                  <span className="text-xs text-[#464555]">Hiring: <strong className="text-[#0b1c30]">{opp.hiringManager.name}</strong></span>
+                  <span className="text-xs text-zinc-600 dark:text-zinc-400">Hiring: <strong className="text-zinc-900 dark:text-zinc-100">{opp.hiringManager.name}</strong></span>
                 </div>
-                <span className="text-xs font-bold text-[#3525cd] group-hover:underline">
+                <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 group-hover:underline">
                   Apply Now →
                 </span>
               </div>
@@ -456,3 +471,4 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
     </div>
   );
 };
+

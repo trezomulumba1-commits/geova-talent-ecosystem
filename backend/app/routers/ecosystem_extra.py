@@ -1,9 +1,11 @@
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
+from sqlalchemy.orm.attributes import flag_modified
 from app.db import session, init_db
 from app.db_models import ProjectRow, ApplicationRow, ForumPostRow, ProjectSquadRow, PrepSessionRow, LibraryResourceRow
 from app.dependencies import get_current_user, get_optional_user
 from app.store import UserRecord
+import copy
 import datetime
 
 router = APIRouter(prefix="/api", tags=["core_ecosystem"])
@@ -169,6 +171,67 @@ async def list_squads():
     rows = s.query(ProjectSquadRow).all()
     return [r.to_dict() for r in rows]
 
+class SquadMemberInput(BaseModel):
+    name: str
+    role: str = "Builder"
+    avatar: str = ""
+
+class SquadCreate(BaseModel):
+    projectTitle: str
+    description: str = ""
+    phase: str = "Prototyping"
+    members: list[SquadMemberInput] = []
+    firstTaskTitle: str | None = None
+
+@router.post("/squads", status_code=201)
+async def create_squad(body: SquadCreate, user: UserRecord = Depends(get_current_user)):
+    init_db()
+    s = session()
+    squad_id = f"squad-{int(datetime.datetime.now(datetime.timezone.utc).timestamp())}"
+    default_avatar = user.avatar or "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80"
+    members_list = [m.model_dump() for m in body.members] if body.members else [
+        {"name": user.name, "role": "Project Lead", "avatar": default_avatar}
+    ]
+    for m in members_list:
+        if not m.get("avatar"):
+            m["avatar"] = default_avatar
+
+    initial_tasks = []
+    if body.firstTaskTitle and body.firstTaskTitle.strip():
+        initial_tasks.append({
+            "id": f"task-{int(datetime.datetime.now(datetime.timezone.utc).timestamp())}",
+            "title": body.firstTaskTitle.strip(),
+            "assignedTo": user.name,
+            "assignedAvatar": default_avatar,
+            "role": "Project Lead",
+            "status": "todo",
+            "dueDate": "This week",
+        })
+    initial_tasks.append({
+        "_kind": "milestone",
+        "id": f"ms-{int(datetime.datetime.now(datetime.timezone.utc).timestamp())}-1",
+        "title": "First Working Version",
+        "targetDate": "Week 1",
+        "completed": False,
+    })
+
+    row = ProjectSquadRow(
+        id=squad_id,
+        name=body.projectTitle.strip(),
+        tagline=body.description.strip(),
+        icon="Layers",
+        color="indigo",
+        current_sprint=body.phase,
+        progress_percentage=0,
+        members=members_list,
+        tasks=initial_tasks,
+        created_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    )
+    s.add(row)
+    s.commit()
+    s.refresh(row)
+    return row.to_dict()
+
 class SquadTaskStatusUpdate(BaseModel):
     status: str
 
@@ -178,22 +241,29 @@ async def update_squad_task(squad_id: str, task_id: str, body: SquadTaskStatusUp
     s = session()
     row = s.query(ProjectSquadRow).filter(ProjectSquadRow.id == squad_id).first()
     if row:
-        tasks = list(row.tasks or [])
+        tasks = copy.deepcopy(list(row.tasks or []))
         for t in tasks:
-            if t.get("id") == task_id:
+            if isinstance(t, dict) and t.get("_kind") != "milestone" and t.get("id") == task_id:
                 t["status"] = body.status
-        completed = sum(1 for t in tasks if t.get("status") == "completed")
-        progress = int((completed / len(tasks) * 100)) if tasks else 0
+        real_tasks = [t for t in tasks if isinstance(t, dict) and t.get("_kind") != "milestone"]
+        completed = sum(1 for t in real_tasks if t.get("status") == "completed")
+        progress = int((completed / len(real_tasks) * 100)) if real_tasks else 0
         row.tasks = tasks
         row.progress_percentage = progress
+        flag_modified(row, "tasks")
         s.commit()
+        s.refresh(row)
         return row.to_dict()
     return {}
 
 class SquadTaskAdd(BaseModel):
     title: str
-    assigneeName: str = "Alex Mwansa"
+    assignedTo: str | None = None
+    assigneeName: str = "Builder"
+    assignedAvatar: str | None = None
     assigneeAvatar: str = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80"
+    role: str = "Builder"
+    dueDate: str = "This week"
     priority: str = "medium"
 
 @router.post("/squads/{squad_id}/tasks")
@@ -202,20 +272,44 @@ async def add_squad_task(squad_id: str, body: SquadTaskAdd):
     s = session()
     row = s.query(ProjectSquadRow).filter(ProjectSquadRow.id == squad_id).first()
     if row:
-        tasks = list(row.tasks or [])
+        tasks = copy.deepcopy(list(row.tasks or []))
+        assignee_name = body.assignedTo or body.assigneeName
+        assignee_avatar = body.assignedAvatar or body.assigneeAvatar
         new_task = {
             "id": f"task-{int(datetime.datetime.now(datetime.timezone.utc).timestamp())}",
             "title": body.title,
+            "assignedTo": assignee_name,
+            "assignedAvatar": assignee_avatar,
+            "role": body.role,
             "status": "todo",
+            "dueDate": body.dueDate,
             "priority": body.priority,
-            "assignee": {
-                "name": body.assigneeName,
-                "avatar": body.assigneeAvatar
-            }
         }
         tasks.append(new_task)
+        real_tasks = [t for t in tasks if isinstance(t, dict) and t.get("_kind") != "milestone"]
+        completed = sum(1 for t in real_tasks if t.get("status") == "completed")
+        row.progress_percentage = int((completed / len(real_tasks) * 100)) if real_tasks else 0
         row.tasks = tasks
+        flag_modified(row, "tasks")
         s.commit()
+        s.refresh(row)
+        return row.to_dict()
+    return {}
+
+@router.patch("/squads/{squad_id}/milestones/{milestone_id}")
+async def toggle_squad_milestone(squad_id: str, milestone_id: str):
+    init_db()
+    s = session()
+    row = s.query(ProjectSquadRow).filter(ProjectSquadRow.id == squad_id).first()
+    if row:
+        tasks = copy.deepcopy(list(row.tasks or []))
+        for t in tasks:
+            if isinstance(t, dict) and t.get("_kind") == "milestone" and t.get("id") == milestone_id:
+                t["completed"] = not bool(t.get("completed", False))
+        row.tasks = tasks
+        flag_modified(row, "tasks")
+        s.commit()
+        s.refresh(row)
         return row.to_dict()
     return {}
 

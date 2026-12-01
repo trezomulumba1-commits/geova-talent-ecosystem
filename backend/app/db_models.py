@@ -267,23 +267,50 @@ class ProjectSquadRow(Base):
     tagline = Column(String, nullable=False, default="")
     icon = Column(String, nullable=False, default="Layers")
     color = Column(String, nullable=False, default="indigo")
-    current_sprint = Column(String, nullable=False, default="Sprint 1")
+    current_sprint = Column(String, nullable=False, default="Prototyping")
     progress_percentage = Column(Integer, nullable=False, default=0)
     members = Column(JSON, nullable=False, default=list)
     tasks = Column(JSON, nullable=False, default=list)
     created_at = Column(String, nullable=False, default="")
 
     def to_dict(self) -> dict:
+        members_list = list(self.members or [])
+        lead = members_list[0] if members_list else {"name": "Team Lead", "avatar": ""}
+        raw_tasks = list(self.tasks or [])
+        normalized_tasks = []
+        milestones = []
+        for t in raw_tasks:
+            # Support embedded milestone items stored cleanly without altering SQLite schema
+            if isinstance(t, dict) and t.get("_kind") == "milestone":
+                milestones.append({
+                    "id": t.get("id", ""),
+                    "title": t.get("title", ""),
+                    "targetDate": t.get("targetDate", "TBD"),
+                    "completed": bool(t.get("completed", False)),
+                })
+                continue
+            assignee = t.get("assignee") or {}
+            normalized_tasks.append({
+                "id": t.get("id", ""),
+                "title": t.get("title", ""),
+                "assignedTo": t.get("assignedTo") or assignee.get("name") or "Unassigned",
+                "assignedAvatar": t.get("assignedAvatar") or assignee.get("avatar") or lead.get("avatar", ""),
+                "role": t.get("role") or "Builder",
+                "status": t.get("status") or "todo",
+                "dueDate": t.get("dueDate") or "This week",
+            })
+
         return {
             "id": self.id,
-            "name": self.name,
-            "tagline": self.tagline,
-            "icon": self.icon,
-            "color": self.color,
-            "currentSprint": self.current_sprint,
+            "projectTitle": self.name,
+            "description": self.tagline,
+            "phase": self.current_sprint or "Prototyping",
+            "leadName": lead.get("name", "Team Lead"),
+            "leadAvatar": lead.get("avatar", ""),
+            "members": members_list,
+            "tasks": normalized_tasks,
+            "milestones": milestones,
             "progressPercentage": self.progress_percentage,
-            "members": list(self.members or []),
-            "tasks": list(self.tasks or []),
             "createdAt": self.created_at,
         }
 
